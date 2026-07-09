@@ -1,0 +1,101 @@
+<!-- 长者守护 -->
+<view class="container {{fullscreen ? 'fs' : ''}}">
+
+  <!-- 全屏模式 -->
+  <block wx:if="{{fullscreen}}">
+    <view class="fs-video" bindtap="onExitFs">
+      <image class="fs-img" src="{{snapshotUrl}}" mode="aspectFit" />
+      <view class="fs-exit" bindtap="onExitFs">✕</view>
+      <view class="fs-fall" wx:if="{{fallActive}}" style="background:#f44336;color:#fff;position:absolute;top:20rpx;left:20rpx;padding:8rpx 20rpx;border-radius:8rpx;font-size:28rpx;">
+        🆘 摔倒告警! {{lastFallTime}}
+      </view>
+    </view>
+  </block>
+
+  <!-- 普通模式 -->
+  <block wx:else>
+    <view class="top-bar">
+      <view class="device-badge {{deviceOnline ? 'online' : 'offline'}}">
+        <view class="badge-dot"></view>
+        <text>{{deviceOnline ? '守护中' : '已断开'}}</text>
+      </view>
+      <view class="env-inline">
+        <text>🌡️ {{temperature}}°</text>
+        <text>💧 {{humidity}}%</text>
+      </view>
+      <view class="bell-wrap" bindtap="onOpenNotifications">
+        <text class="bell-icon">🔔</text>
+        <view class="bell-badge" wx:if="{{unreadCount > 0}}">{{unreadCount > 99 ? '99+' : unreadCount}}</view>
+      </view>
+    </view>
+
+    <view class="offline-msg" wx:if="{{!deviceOnline}}">
+      <text>⚠️ 设备已断开，请检查网络</text>
+    </view>
+
+    <!-- 摔倒告警 -->
+    <view class="emergency-banner" wx:if="{{fallActive}}">
+      <text class="emergency-icon">🆘</text>
+      <view class="emergency-info">
+        <text class="emergency-title">检测到疑似摔倒！</text>
+        <text class="emergency-time">{{lastFallTime}}</text>
+      </view>
+      <view class="emergency-conf">{{lastFallConf}}</view>
+      <button class="emergency-btn" bindtap="onResolveAlert">已知晓</button>
+    </view>
+
+    <!-- 视频区 + 全屏入口 -->
+    <view class="video-box" bindtap="onEnterFs">
+      <image class="video-player" src="{{streaming ? snapshotUrl : ''}}" mode="aspectFit" />
+      <view class="video-placeholder" wx:if="{{!streaming}}">
+        <text class="ph-icon">📹</text>
+        <text class="ph-text">点击连接查看实时画面</text>
+      </view>
+      <view class="live-tag" wx:if="{{streaming}}"><text>LIVE</text></view>
+      <view class="fs-tag" wx:if="{{streaming}}">
+        <text>⛶</text>
+      </view>
+    </view>
+
+    <!-- 连接按钮 + 摔倒状态 -->
+    <view class="ctrl-bar">
+      <button class="ctrl-connect {{streaming ? 'active' : ''}}" bindtap="onToggleStream">
+        <text>{{streaming ? '📹 挂断' : '📷 连接监控'}}</text>
+      </button>
+      <view class="ctrl-status">
+        <text class="ctrl-fps" wx:if="{{streaming}}">{{fps}} fps</text>
+        <text class="ctrl-model">AI: {{modelStatus || '待命中'}}</text>
+      </view>
+    </view>
+
+    <!-- 操作栏 -->
+    <view class="talk-bar">
+      <view class="talk-item">
+        <button class="t-btn" bindtouchstart="onListenDown" bindtouchend="onListenUp">
+          <text>👂</text>
+        </button>
+        <text class="t-label">听听家里</text>
+      </view>
+      <view class="talk-item main">
+        <button class="t-btn speak {{isTalking ? 'speaking' : ''}}" bindtouchstart="onTalkDown" bindtouchend="onTalkUp">
+          <text>🎙️</text>
+        </button>
+        <text class="t-label">{{isTalking ? '说话中' : '按住说话'}}</text>
+      </view>
+      <view class="talk-item">
+        <button class="t-btn" bindtap="onSnapshot">
+          <text>📸</text>
+        </button>
+        <text class="t-label">抓拍</text>
+      </view>
+    </view>
+
+    <!-- 底部导航 -->
+    <view class="nav-bar">
+      <view class="nav active"><text class="nav-icon">🏠</text><text class="nav-text">守护</text></view>
+      <view class="nav" bindtap="onOpenNotifications"><text class="nav-icon">🔔</text><text class="nav-text">消息</text></view>
+      <view class="nav" bindtap="onGoRecordings"><text class="nav-icon">📼</text><text class="nav-text">录像</text></view>
+      <view class="nav" bindtap="onGoSettings"><text class="nav-icon">⚙️</text><text class="nav-text">设置</text></view>
+    </view>
+  </block>
+</view>
